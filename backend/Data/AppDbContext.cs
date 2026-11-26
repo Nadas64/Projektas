@@ -52,9 +52,5 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<PriceAlert>()
             .HasIndex(a => a.IsActive);
-
-        modelBuilder.Entity<User>()
-            .HasIndex(u => u.Email)
-            .IsUnique();
     }
 }
