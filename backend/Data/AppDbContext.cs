@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<Holding> Holdings => Set<Holding>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<WatchlistItem> Watchlists => Set<WatchlistItem>();
+    public DbSet<PriceAlert> PriceAlerts => Set<PriceAlert>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
