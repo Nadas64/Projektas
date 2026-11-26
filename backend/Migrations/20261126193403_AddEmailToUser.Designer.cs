@@ -12,7 +12,7 @@ using backend.Data;
 namespace Backend.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261126192327_AddEmailToUser")]
+    [Migration("20261126193403_AddEmailToUser")]
     partial class AddEmailToUser
     {
         /// <inheritdoc />
@@ -186,6 +186,9 @@ namespace Backend.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
 
                     b.Property<string>("HashedPassword")
                         .IsRequired()
