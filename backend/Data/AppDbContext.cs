@@ -47,5 +47,14 @@ public class AppDbContext : DbContext
             .HasConversion(
                 v => v.ToString().ToUpperInvariant(),
                 v => Enum.Parse<TradeType>(v, true));
+        modelBuilder.Entity<PriceAlert>()
+            .HasIndex(a => new { a.UserId, a.Symbol });
+
+        modelBuilder.Entity<PriceAlert>()
+            .HasIndex(a => a.IsActive);
+
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
     }
 }

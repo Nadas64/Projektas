@@ -2,6 +2,6 @@ namespace backend.Enums;
 
 public enum AlertCondition
 {
-    Above,
-    Below
+    Above = 0,
+    Below = 1
 }

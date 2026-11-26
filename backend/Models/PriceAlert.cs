@@ -6,7 +6,8 @@ public class PriceAlert
 {
     public int Id { get; set; }
 
-    public string UserId { get; set; } = null!;
+    public int UserId { get; set; }
+    public User User { get; set; } = null!;
 
     public string Symbol { get; set; } = null!;
 
@@ -15,6 +16,7 @@ public class PriceAlert
     public AlertCondition Condition { get; set; }
 
     public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime? TriggeredAt { get; set; }
 }

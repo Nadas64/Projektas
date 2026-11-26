@@ -12,4 +12,5 @@ public class User
     public Portfolio Portfolio { get; set; } = null!;
 
     public ICollection<WatchlistItem> WatchlistItems { get; set; } = [];
+    public ICollection<PriceAlert> PriceAlerts { get; set; } = [];
 }

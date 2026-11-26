@@ -88,6 +88,9 @@ namespace Backend.Migrations
                     b.Property<int>("Condition")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -101,11 +104,14 @@ namespace Backend.Migrations
                     b.Property<DateTime?>("TriggeredAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("UserId", "Symbol");
 
                     b.ToTable("PriceAlerts");
                 });
@@ -197,6 +203,9 @@ namespace Backend.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
                     b.HasIndex("Username")
                         .IsUnique();
 
@@ -254,6 +263,17 @@ namespace Backend.Migrations
                     b.HasOne("backend.Models.User", "User")
                         .WithOne("Portfolio")
                         .HasForeignKey("backend.Models.Portfolio", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("backend.Models.PriceAlert", b =>
+                {
+                    b.HasOne("backend.Models.User", "User")
+                        .WithMany("PriceAlerts")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -318,6 +338,8 @@ namespace Backend.Migrations
                 {
                     b.Navigation("Portfolio")
                         .IsRequired();
+
+                    b.Navigation("PriceAlerts");
 
                     b.Navigation("WatchlistItems");
                 });
