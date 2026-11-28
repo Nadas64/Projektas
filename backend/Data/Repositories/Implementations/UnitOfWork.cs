@@ -10,7 +10,8 @@ public class UnitOfWork(
     IStockRepository stocks,
     IHoldingRepository holdings,
     ITransactionRepository transactions,
-    IWatchlistRepository watchlist)
+    IWatchlistRepository watchlist,
+    IPriceAlertRepository priceAlerts)
     : IUnitOfWork
 {
     private IDbContextTransaction? _transaction;
@@ -21,6 +22,7 @@ public class UnitOfWork(
     public IHoldingRepository Holdings { get; } = holdings;
     public ITransactionRepository Transactions { get; } = transactions;
     public IWatchlistRepository Watchlist { get; } = watchlist;
+    public IPriceAlertRepository PriceAlerts { get; } = priceAlerts;
 
     public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
     {

@@ -75,12 +75,10 @@ export type AlertDirection = "Above" | "Below";
 
 export type PriceAlert = {
   id: number;
-  symbol: string;
   targetPrice: number;
   direction: AlertDirection;
   createdAt: string;
   triggeredAt: string | null;
-  isTriggered: boolean;
 };
 
 // GET /api/portfolio -> Portfolio
@@ -188,22 +186,22 @@ export async function toggleWatchlist(symbol: string, add: boolean) {
   return res.json();
 }
 
-// GET /api/alerts?symbol=AAPL -> PriceAlert[]
+// GET /api/pricealert?symbol=AAPL -> PriceAlert[]
 export async function getPriceAlerts(symbol: string): Promise<PriceAlert[]> {
-  const res = await fetch(`/api/alerts?symbol=${encodeURIComponent(symbol)}`);
+  const res = await fetch(`/api/pricealert?symbol=${encodeURIComponent(symbol)}`);
   if (!res.ok) {
     throw new Error((await res.text()) || "Error loading price alerts :(");
   }
   return res.json();
 }
 
-// POST /api/alerts { symbol, targetPrice, direction } -> updated PriceAlert[]
+// POST /api/pricealert { symbol, targetPrice, direction } -> updated PriceAlert[]
 export async function createPriceAlert(
   symbol: string,
   targetPrice: number,
   direction: AlertDirection,
 ): Promise<PriceAlert[]> {
-  const res = await fetch("/api/alerts", {
+  const res = await fetch("/api/pricealert", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ symbol, targetPrice, direction }),
@@ -214,9 +212,9 @@ export async function createPriceAlert(
   return res.json();
 }
 
-// DELETE /api/alerts/{id} -> updated PriceAlert[]
+// DELETE /api/pricealert/{id} -> updated PriceAlert[]
 export async function deletePriceAlert(id: number): Promise<PriceAlert[]> {
-  const res = await fetch(`/api/alerts/${id}`, { method: "DELETE" });
+  const res = await fetch(`/api/pricealert/${id}`, { method: "DELETE" });
   if (!res.ok) {
     throw new Error((await res.text()) || "Could not delete the price alert.");
   }

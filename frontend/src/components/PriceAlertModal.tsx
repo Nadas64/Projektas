@@ -185,7 +185,7 @@ export default function PriceAlertModal({
                       <span className="alert-item-target">
                         {alert.direction === "Above" ? "↑" : "↓"} $
                         {alert.targetPrice.toFixed(2)}
-                        {alert.isTriggered && (
+                        {alert.triggeredAt && (
                           <span className="alert-badge">Triggered</span>
                         )}
                       </span>
