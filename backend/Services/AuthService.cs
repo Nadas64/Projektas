@@ -4,6 +4,7 @@ using backend.Exceptions;
 using backend.Extensions;
 using backend.Models;
 using Microsoft.AspNetCore.Identity;
+using System.Net.Mail;
 
 namespace backend.Services;
 
@@ -13,6 +14,7 @@ public class AuthService(IUnitOfWork uow, IPasswordHasher<User> passwordHasher)
     {
         var username = request.Username.TrimOrEmpty();
         var password = request.Password ?? "";
+        var email = (request.Email ?? "").Trim().ToLowerInvariant();
 
         if (username.Length < 3)
         {
@@ -25,6 +27,12 @@ public class AuthService(IUnitOfWork uow, IPasswordHasher<User> passwordHasher)
                 "Password must be 8-128 characters and contain an uppercase letter, a lowercase letter and a digit.");
         }
 
+        if (!IsValidEmail(email))
+        {
+            throw new AppException(StatusCodes.Status400BadRequest, "Invalid email address.");
+
+        }
+
         if (await uow.Users.UsernameExistsAsync(username, cancellationToken))
         {
             throw new AppException(StatusCodes.Status409Conflict, "Username is already taken.");
@@ -33,6 +41,7 @@ public class AuthService(IUnitOfWork uow, IPasswordHasher<User> passwordHasher)
         var user = new User
         {
             Username = username,
+            Email = email,
             Portfolio = new Portfolio { Cash = PortfolioService.StartingCash }
         };
         user.HashedPassword = passwordHasher.HashPassword(user, password);
@@ -48,6 +57,22 @@ public class AuthService(IUnitOfWork uow, IPasswordHasher<User> passwordHasher)
            && password.Any(char.IsUpper)
            && password.Any(char.IsLower)
            && password.Any(char.IsDigit);
+
+    private static bool IsValidEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return false;
+
+        try
+        {
+            var address = new MailAddress(email);
+            return address.Address == email;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
 
     public async Task<User> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {

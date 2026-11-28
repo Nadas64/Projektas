@@ -107,11 +107,12 @@ export async function authenticate(
   mode: "login" | "register",
   username: string,
   password: string,
+  email: string,
 ): Promise<void> {
   const res = await fetch(`/api/auth/${mode}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, ...(email && { email })}),
   });
   if (!res.ok) throw new Error((await res.text()) || "Request failed");
 }

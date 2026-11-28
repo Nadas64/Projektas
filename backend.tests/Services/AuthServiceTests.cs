@@ -25,7 +25,7 @@ public class AuthServiceTests
     [Fact]
     public async Task RegisterAsync_ValidRequest_SavesUserWithHashedPasswordAndStartingCash()
     {
-        var user = await _service.RegisterAsync(new RegisterRequest(" alice ", "Secret123"), default);
+        var user = await _service.RegisterAsync(new RegisterRequest(" alice ", "Secret123", "username@example.com"), default);
 
         Assert.Equal("alice", user.Username);
         Assert.Equal(PortfolioService.StartingCash, user.Portfolio.Cash);
