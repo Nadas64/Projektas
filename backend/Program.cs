@@ -48,6 +48,12 @@ builder.Services.AddHttpClient<IFinnhubGateway, FinnhubGateway>(client =>
 builder.Services.AddScoped<PortfolioService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<WatchlistService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IPortfolioRepository, PortfolioRepository>();
+builder.Services.AddScoped<IStockRepository, StockRepository>();
+builder.Services.AddScoped<IHoldingRepository, HoldingRepository>();
+builder.Services.AddScoped<ITransactionRepository, TransactionRepository>();
+builder.Services.AddScoped<IWatchlistRepository, WatchlistRepository>();
 builder.Services.AddSingleton<ICompanyNameCache, CompanyNameCache>();
 builder.Services.AddSingleton<IComparer<HoldingResponse>, HoldingValueComparer>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
@@ -60,8 +66,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     ));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-builder.Services.AddDataProtection()
-    .PersistKeysToFileSystem(new DirectoryInfo("/keys"))
+var dataProtection = builder.Services.AddDataProtection()
     .SetApplicationName("stocks");
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(r => r.AddService("Backend"))
@@ -75,14 +80,22 @@ builder.Services.AddOpenTelemetry()
         .AddNpgsql())
     .WithLogging()
     .UseOtlpExporter();
+
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo("/keys"));
+}
+
 var app = builder.Build();
 app.UseExceptionHandler();
 
-// Automatically applies pending migrations to the database
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.MigrateAsync();
+    if (db.Database.IsRelational())
+    {
+        await db.Database.MigrateAsync();
+    }
 }
 
 app.UseCors(p => p
