@@ -24,8 +24,10 @@ public class PriceAlertRepository(AppDbContext db) : Repository<PriceAlert>(db),
             .ToListAsync(cancellationToken);
 
     public Task<List<PriceAlert>> GetActiveAsync(CancellationToken cancellationToken = default)
+        // No AsNoTracking: the checker mutates these (TriggeredAt/IsActive) and saves them.
+        // Include(User) so the checker can email the owner.
         => Db.PriceAlerts
-            .AsNoTracking()
+            .Include(a => a.User)
             .Where(a => a.IsActive)
             .ToListAsync(cancellationToken);
 }

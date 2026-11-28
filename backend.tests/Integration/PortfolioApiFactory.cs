@@ -16,6 +16,8 @@ public sealed class PortfolioApiFactory : WebApplicationFactory<Program>
 
     public StubFinnhubGateway Finnhub { get; } = new();
 
+    public StubEmailSender Emails { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -29,6 +31,9 @@ public sealed class PortfolioApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IFinnhubGateway>();
             services.AddSingleton<IFinnhubGateway>(Finnhub);
+
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Emails);
         });
     }
 }
