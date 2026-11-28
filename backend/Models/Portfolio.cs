@@ -1,6 +1,8 @@
+using backend.Interfaces;
+
 namespace backend.Models;
 
-public class Portfolio
+public class Portfolio : IEntity
 {
     public int Id { get; set; }
 

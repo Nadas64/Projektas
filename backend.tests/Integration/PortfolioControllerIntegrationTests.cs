@@ -57,7 +57,7 @@ public class PortfolioControllerIntegrationTests
     }
 
     [Fact]
-    public async Task Trade_BuyWithInsufficientCash_ReturnsBadRequest()
+    public async Task Trade_BuyWithInsufficientMoney_ReturnsBadRequest()
     {
         using var factory = new PortfolioApiFactory();
         factory.Finnhub.Price = 5000m;
@@ -67,7 +67,7 @@ public class PortfolioControllerIntegrationTests
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(
-            "Insufficient cash for this purchase.",
+            "Insufficient money for this purchase.",
             await response.Content.ReadAsStringAsync());
     }
 
