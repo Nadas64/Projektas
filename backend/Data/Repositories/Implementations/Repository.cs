@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Data.Repositories.Implementations;
 
-public class Repository<T>(AppDbContext db) : IRepository<T> where T : class, IEntity
+public abstract class Repository<T>(AppDbContext db) : IRepository<T> where T : class, IEntity
 {
     protected AppDbContext Db { get; } = db;
 
