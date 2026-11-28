@@ -1,4 +1,4 @@
-using backend.interfaces;
+using backend.Interfaces;
 
 namespace backend.Models;
 

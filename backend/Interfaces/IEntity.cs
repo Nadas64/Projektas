@@ -1,4 +1,4 @@
-namespace backend.interfaces;
+namespace backend.Interfaces;
 
 public interface IEntity
 {

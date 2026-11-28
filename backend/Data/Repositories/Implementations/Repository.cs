@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using backend.Data.Repositories.Interfaces;
-using backend.interfaces;
+using backend.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Data.Repositories.Implementations;
