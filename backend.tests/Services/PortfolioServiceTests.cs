@@ -66,7 +66,7 @@ public class PortfolioServiceTests
     }
 
     [Fact]
-    public async Task TradeAsync_BuyWithInsufficientCash_Throws()
+    public async Task TradeAsync_BuyWithInsufficientMoney_Throws()
     {
         SetAaplPrice(5000m);
 

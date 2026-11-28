@@ -57,7 +57,7 @@ public class PortfolioControllerIntegrationTests
     }
 
     [Fact]
-    public async Task Trade_BuyWithInsufficientCash_ReturnsBadRequest()
+    public async Task Trade_BuyWithInsufficientMoney_ReturnsBadRequest()
     {
         using var factory = new PortfolioApiFactory();
         factory.Finnhub.Price = 5000m;
