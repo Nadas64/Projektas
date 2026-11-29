@@ -16,12 +16,25 @@ services:
       - "5080:8080"
     environment:
       - FINNHUB_API_KEY=${FINNHUB_API_KEY} # from .env
+      - Email__Host=${SMTP_HOST:-mailpit}
+      - Email__Port=${SMTP_PORT:-1025}
+      - Email__Security=${SMTP_SECURITY:-None}
+      - Email__Username=${SMTP_USERNAME:-}
+      - Email__Password=${SMTP_PASSWORD:-}
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889
     depends_on:
       postgres:
         condition: service_healthy # waits until postgres accepts connections
+      mailpit:
+        condition: service_started
     volumes:
       - dp-keys:/keys
+
+  mailpit: # dev SMTP catcher: read "sent" email at http://localhost:8025
+    image: axllent/mailpit
+    ports:
+      - "8025:8025" # web UI
+      - "1025:1025" # SMTP
 
   postgres:
     image: postgres:17

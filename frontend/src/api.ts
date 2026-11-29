@@ -71,6 +71,16 @@ export type NewsItemData = {
   datetime: number;
 };
 
+export type AlertDirection = "Above" | "Below";
+
+export type PriceAlert = {
+  id: number;
+  targetPrice: number;
+  direction: AlertDirection;
+  createdAt: string;
+  triggeredAt: string | null;
+};
+
 // GET /api/portfolio -> Portfolio
 export async function getPortfolio(): Promise<PortfolioData> {
   const res = await fetch("/api/portfolio");
@@ -97,11 +107,12 @@ export async function authenticate(
   mode: "login" | "register",
   username: string,
   password: string,
+  email: string,
 ): Promise<void> {
   const res = await fetch(`/api/auth/${mode}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, ...(email && { email })}),
   });
   if (!res.ok) throw new Error((await res.text()) || "Request failed");
 }
@@ -173,5 +184,40 @@ export async function toggleWatchlist(symbol: string, add: boolean) {
     `/api/watchlist/${symbol.toUpperCase()}`,
     { method: add ? "POST" : "DELETE" }
   );
+  return res.json();
+}
+
+// GET /api/pricealert?symbol=AAPL -> PriceAlert[]
+export async function getPriceAlerts(symbol: string): Promise<PriceAlert[]> {
+  const res = await fetch(`/api/pricealert?symbol=${encodeURIComponent(symbol)}`);
+  if (!res.ok) {
+    throw new Error((await res.text()) || "Error loading price alerts :(");
+  }
+  return res.json();
+}
+
+// POST /api/pricealert { symbol, targetPrice, direction } -> updated PriceAlert[]
+export async function createPriceAlert(
+  symbol: string,
+  targetPrice: number,
+  direction: AlertDirection,
+): Promise<PriceAlert[]> {
+  const res = await fetch("/api/pricealert", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ symbol, targetPrice, direction }),
+  });
+  if (!res.ok) {
+    throw new Error((await res.text()) || "Could not create the price alert.");
+  }
+  return res.json();
+}
+
+// DELETE /api/pricealert/{id} -> updated PriceAlert[]
+export async function deletePriceAlert(id: number): Promise<PriceAlert[]> {
+  const res = await fetch(`/api/pricealert/${id}`, { method: "DELETE" });
+  if (!res.ok) {
+    throw new Error((await res.text()) || "Could not delete the price alert.");
+  }
   return res.json();
 }

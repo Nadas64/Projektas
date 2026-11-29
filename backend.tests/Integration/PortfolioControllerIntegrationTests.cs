@@ -146,7 +146,7 @@ public class PortfolioControllerIntegrationTests
 
         var response = await client.PostAsJsonAsync(
             "/api/auth/register",
-            new RegisterRequest(username, "Secret123"));
+            new RegisterRequest(username, "Secret123", $"{username}@example.com"));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return client;

@@ -1,16 +1,22 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import {
+  createPriceAlert,
+  deletePriceAlert,
   getPortfolio,
+  getPriceAlerts,
   getQuote,
   getWatchlist,
   trade,
-  type WatchlistData,
+  type AlertDirection,
   type PortfolioData,
+  type PriceAlert,
+  type WatchlistData,
   toggleWatchlist
 } from '../../api'
 import Header from '../../components/Header'
 import CompanyNews from '../../components/CompanyNews'
+import PriceAlertModal from '../../components/PriceAlertModal'
 import './StockChart.css'
 
 const CONTAINER_ID = 'tradingview-chart'
@@ -24,6 +30,12 @@ export default function StockChart() {
   const [portfolio, setPortfolio] = useState<PortfolioData | null>(null)
   const [isBuy, setIsBuy] = useState<boolean>(true)
   const [watchlist, setWatchlist] = useState<WatchlistData | null>(null)
+  const [portfolioLoading, setPortfolioLoading] = useState(true)
+  const [showAlerts, setShowAlerts] = useState(false)
+  const [alerts, setAlerts] = useState<PriceAlert[] | null>(null)
+  const [alertsLoading, setAlertsLoading] = useState(false)
+  const [alertsError, setAlertsError] = useState('')
+  const isLoggedIn = portfolio !== null
   const held = portfolio?.holdings.find((h) => h.symbol === symbol)?.quantity ?? 0
   const [quantity, setQuantity] = useState("1")
   const [error, setError] = useState('')
@@ -35,11 +47,48 @@ export default function StockChart() {
   useEffect(() => {
     getPortfolio()
       .then(setPortfolio)
-      .catch(() => setPortfolio(null));
+      .catch(() => setPortfolio(null))
+      .finally(() => setPortfolioLoading(false));
     getWatchlist()
       .then(setWatchlist)
       .catch(() => setWatchlist(null));
   }, []);
+
+  useEffect(() => {
+    if (!symbol || !isLoggedIn) {
+      setAlerts(null);
+      setAlertsError('');
+      setAlertsLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setAlerts(null);
+    setAlertsLoading(true);
+    setAlertsError('');
+
+    getPriceAlerts(symbol)
+      .then((data) => {
+        if (!cancelled) setAlerts(data);
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setAlerts(null);
+          setAlertsError((e as Error).message);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setAlertsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [symbol, isLoggedIn]);
+
+  useEffect(() => {
+    setShowAlerts(false);
+  }, [symbol]);
 
   useEffect(() => {
     if (!symbol) return
@@ -149,6 +198,27 @@ export default function StockChart() {
       .catch(() => setWatchlist(null));
   }
 
+  async function handleCreateAlert(targetPrice: number, direction: AlertDirection) {
+    if (!symbol) return;
+    try {
+      setAlertsError('');
+      setAlerts(await createPriceAlert(symbol, targetPrice, direction));
+    } catch (e) {
+      setAlertsError((e as Error).message);
+      throw e;
+    }
+  }
+
+  async function handleDeleteAlert(id: number) {
+    try {
+      setAlertsError('');
+      setAlerts(await deletePriceAlert(id));
+    } catch (e) {
+      setAlertsError((e as Error).message);
+      throw e;
+    }
+  }
+
   return (
     <>
       <Header />
@@ -169,6 +239,10 @@ export default function StockChart() {
               className={isWatchlisted ? "watchlist-button active" : "watchlist-button inactive"}
               onClick={onWatchlistButtonClick}
             >{isWatchlisted ? '★ In Watchlist' : '☆ Add to Watchlist'} </button>
+            <button
+              className="alert-button"
+              onClick={() => setShowAlerts(true)}
+            >🔔 {alerts && alerts.length > 0 ? `Price Alerts (${alerts.length})` : 'Set Price Alert'}</button>
             <div className="trade-rows">
               <div className="text">Current Price</div>
               <div className="text">{price != null ? `$${price.toFixed(2)}` : 'loading...'}</div>
@@ -207,6 +281,21 @@ export default function StockChart() {
              {error && <p className="error">{error}</p>}
           </div>
         </div>
+
+        {showAlerts && symbol && (
+          <PriceAlertModal
+            symbol={symbol}
+            currentPrice={price}
+            alerts={alerts}
+            loading={alertsLoading}
+            error={alertsError}
+            isLoggedIn={isLoggedIn}
+            authLoading={portfolioLoading}
+            onClose={() => setShowAlerts(false)}
+            onCreate={handleCreateAlert}
+            onDelete={handleDeleteAlert}
+          />
+        )}
 
         {symbol && <CompanyNews symbol={symbol} />}
       </div>

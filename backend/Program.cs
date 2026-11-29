@@ -1,7 +1,9 @@
 using System.Text.Json.Serialization;
+using backend.BackgroundServices;
 using backend.Caching.Implementations;
 using backend.Caching.Interfaces;
 using backend.Comparers;
+using backend.Configuration;
 using backend.Data;
 using backend.Data.Repositories.Implementations;
 using backend.Data.Repositories.Interfaces;
@@ -48,17 +50,24 @@ builder.Services.AddHttpClient<IFinnhubGateway, FinnhubGateway>(client =>
 builder.Services.AddScoped<PortfolioService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<WatchlistService>();
+builder.Services.AddScoped<PriceAlertService>();
+builder.Services.AddScoped<PriceAlertChecker>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPortfolioRepository, PortfolioRepository>();
 builder.Services.AddScoped<IStockRepository, StockRepository>();
 builder.Services.AddScoped<IHoldingRepository, HoldingRepository>();
 builder.Services.AddScoped<ITransactionRepository, TransactionRepository>();
 builder.Services.AddScoped<IWatchlistRepository, WatchlistRepository>();
+builder.Services.AddScoped<IPriceAlertRepository, PriceAlertRepository>();
+builder.Services.AddScoped<IEmailSender, MailKitEmailSender>();
 builder.Services.AddSingleton<ICompanyNameCache, CompanyNameCache>();
 builder.Services.AddSingleton<IComparer<HoldingResponse>, HoldingValueComparer>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+builder.Services.Configure<PriceAlertOptions>(builder.Configuration.GetSection(PriceAlertOptions.SectionName));
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
@@ -66,6 +75,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     ));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddHostedService<PriceAlertBackgroundService>();
+}
+
 var dataProtection = builder.Services.AddDataProtection()
     .SetApplicationName("stocks");
 builder.Services.AddOpenTelemetry()

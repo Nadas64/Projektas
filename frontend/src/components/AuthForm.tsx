@@ -7,6 +7,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const isLogin = mode === 'login'
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -16,7 +17,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     setError('')
     setBusy(true)
     try {
-      await authenticate(mode, username.trim(), password)
+      await authenticate(mode, username.trim(), password, email)
       navigate('/')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
@@ -33,6 +34,12 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         <input name="username" value={username} onChange={e => setUsername(e.target.value)}
           autoComplete="username" required minLength={3} />
       </label>
+      {!isLogin && <label>
+        Email
+         <input type="email" id="email" name="email" value={email} 
+          onChange={(e) => setEmail(e.target.value)} required
+            />
+      </label>}
       <label>
         Password
         <input name="password" type="password" value={password} onChange={e => setPassword(e.target.value)}

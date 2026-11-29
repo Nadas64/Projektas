@@ -14,6 +14,8 @@ public interface IUnitOfWork : IAsyncDisposable
 
     IWatchlistRepository Watchlist { get; }
 
+    IPriceAlertRepository PriceAlerts { get; }
+
     Task BeginTransactionAsync(CancellationToken cancellationToken = default);
 
     Task CommitAsync(CancellationToken cancellationToken = default);

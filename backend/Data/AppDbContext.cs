@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<Holding> Holdings => Set<Holding>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<WatchlistItem> Watchlists => Set<WatchlistItem>();
+    public DbSet<PriceAlert> PriceAlerts => Set<PriceAlert>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -46,5 +47,10 @@ public class AppDbContext : DbContext
             .HasConversion(
                 v => v.ToString().ToUpperInvariant(),
                 v => Enum.Parse<TradeType>(v, true));
+        modelBuilder.Entity<PriceAlert>()
+            .HasIndex(a => new { a.UserId, a.Symbol });
+
+        modelBuilder.Entity<PriceAlert>()
+            .HasIndex(a => a.IsActive);
     }
 }
