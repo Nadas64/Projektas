@@ -29,7 +29,7 @@ public class PortfolioController(PortfolioService portfolioService) : Controller
     /// <response code="200">trade successful, the updated portfolio is returned</response>
     /// <response code="400">
     /// errors: "Quantity must be greater than zero.", "A stock symbol is required.",
-    /// "Insufficient cash for this purchase.", "Not enough shares are available to sell.",
+    /// "Insufficient money for this purchase.", "Not enough shares are available to sell.",
     /// or a validation error for an invalid request body.
     /// </response>
     /// <response code="404">errors: "Portfolio record was not found.", "Stock record for this holding was not found."</response>

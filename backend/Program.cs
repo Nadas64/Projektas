@@ -17,6 +17,11 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors();
@@ -78,6 +83,18 @@ if (!builder.Environment.IsEnvironment("Testing"))
 
 var dataProtection = builder.Services.AddDataProtection()
     .SetApplicationName("stocks");
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(r => r.AddService("Backend"))
+    .WithMetrics(m => m
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddRuntimeInstrumentation())
+    .WithTracing(t => t
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddNpgsql())
+    .WithLogging()
+    .UseOtlpExporter();
 
 if (!builder.Environment.IsEnvironment("Testing"))
 {
