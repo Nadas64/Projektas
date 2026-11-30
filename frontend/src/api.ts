@@ -1,3 +1,12 @@
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
+function apiFetch(path: string, init?: RequestInit) {
+  return fetch(`${API_BASE}${path}`, {
+    credentials: "include",
+    ...init,
+  });
+}
+
 export type HoldingData = {
   symbol: string;
   companyName: string;
@@ -83,7 +92,7 @@ export type PriceAlert = {
 
 // GET /api/portfolio -> Portfolio
 export async function getPortfolio(): Promise<PortfolioData> {
-  const res = await fetch("/api/portfolio");
+  const res = await apiFetch("/api/portfolio");
   return res.json();
 }
 
@@ -93,7 +102,7 @@ export async function trade(
   type: "BUY" | "SELL",
   quantity: number,
 ): Promise<PortfolioData> {
-  const res = await fetch("/api/trade", {
+  const res = await apiFetch("/api/trade", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ symbol, type, quantity }),
@@ -109,7 +118,7 @@ export async function authenticate(
   password: string,
   email: string,
 ): Promise<void> {
-  const res = await fetch(`/api/auth/${mode}`, {
+  const res = await apiFetch(`/api/auth/${mode}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password, ...(email && { email })}),
@@ -119,24 +128,24 @@ export async function authenticate(
 
 // POST /api/auth/logout
 export async function logout(): Promise<void> {
-  await fetch("/api/auth/logout", { method: "POST" });
+  await apiFetch("/api/auth/logout", { method: "POST" });
 }
 
 // GET /api/auth/me -> { username }, or null when not logged in
 export async function getCurrentUser(): Promise<{ username: string } | null> {
-  const res = await fetch("/api/auth/me");
+  const res = await apiFetch("/api/auth/me");
   return res.ok ? res.json() : null;
 }
 
 // GET /api/portfolio/history -> PortfolioHistoryPoint[]
 export async function getPortfolioHistory(): Promise<PortfolioHistoryPoint[]> {
-  const res = await fetch("/api/portfolio/history");
+  const res = await apiFetch("/api/portfolio/history");
   return res.json();
 }
 
 // GET /api/portfolio/trades -> TradeHistoryItem[], newest first
 export async function getTradeHistory(): Promise<TradeHistoryItem[]> {
-  const res = await fetch("/api/portfolio/trades");
+  const res = await apiFetch("/api/portfolio/trades");
   if (!res.ok) {
     throw new Error((await res.text()) || "Error loading trading history :(");
   }
@@ -144,7 +153,7 @@ export async function getTradeHistory(): Promise<TradeHistoryItem[]> {
 }
 
 export async function getLeaderBoard(): Promise<LeaderboardItem[]> {
-  const res = await fetch("/api/leaderboard");
+  const res = await apiFetch("/api/leaderboard");
   if (!res.ok) {
     throw new Error((await res.text()) || "Error loading leaderboard :(");
   }
@@ -153,7 +162,7 @@ export async function getLeaderBoard(): Promise<LeaderboardItem[]> {
 
 // GET /api/symbol/search?query=... -> SearchResultData
 export async function searchSymbols(query: string): Promise<SearchResultData> {
-  const res = await fetch(
+  const res = await apiFetch(
     `/api/symbol/search?query=${encodeURIComponent(query)}`,
   );
   return res.json();
@@ -161,26 +170,26 @@ export async function searchSymbols(query: string): Promise<SearchResultData> {
 
 // GET /api/quote/{symbol} -> QuoteData, or null when no quote is available
 export async function getQuote(symbol: string): Promise<QuoteData | null> {
-  const res = await fetch(`/api/quote/${encodeURIComponent(symbol)}`);
+  const res = await apiFetch(`/api/quote/${encodeURIComponent(symbol)}`);
   if (!res.ok || res.status === 204) return null;
   return res.json();
 }
 
 // GET /api/news/{symbol} -> NewsItemData[]
 export async function getCompanyNews(symbol: string): Promise<NewsItemData[]> {
-  const res = await fetch(`/api/news/${encodeURIComponent(symbol)}`);
+  const res = await apiFetch(`/api/news/${encodeURIComponent(symbol)}`);
   return res.ok ? res.json() : [];
 }
 
 // GET /api/watchlist -> WatchlistData
 export async function getWatchlist(): Promise<WatchlistData> {
-  const res = await fetch("/api/watchlist");
+  const res = await apiFetch("/api/watchlist");
   return res.json();
 }
 
 // POST or DELETE /api/watchlist/{symbol} -> WatchlistData
 export async function toggleWatchlist(symbol: string, add: boolean) {
-  const res = await fetch(
+  const res = await apiFetch(
     `/api/watchlist/${symbol.toUpperCase()}`,
     { method: add ? "POST" : "DELETE" }
   );
@@ -189,7 +198,7 @@ export async function toggleWatchlist(symbol: string, add: boolean) {
 
 // GET /api/pricealert?symbol=AAPL -> PriceAlert[]
 export async function getPriceAlerts(symbol: string): Promise<PriceAlert[]> {
-  const res = await fetch(`/api/pricealert?symbol=${encodeURIComponent(symbol)}`);
+  const res = await apiFetch(`/api/pricealert?symbol=${encodeURIComponent(symbol)}`);
   if (!res.ok) {
     throw new Error((await res.text()) || "Error loading price alerts :(");
   }
@@ -202,7 +211,7 @@ export async function createPriceAlert(
   targetPrice: number,
   direction: AlertDirection,
 ): Promise<PriceAlert[]> {
-  const res = await fetch("/api/pricealert", {
+  const res = await apiFetch("/api/pricealert", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ symbol, targetPrice, direction }),
@@ -215,7 +224,7 @@ export async function createPriceAlert(
 
 // DELETE /api/pricealert/{id} -> updated PriceAlert[]
 export async function deletePriceAlert(id: number): Promise<PriceAlert[]> {
-  const res = await fetch(`/api/pricealert/${id}`, { method: "DELETE" });
+  const res = await apiFetch(`/api/pricealert/${id}`, { method: "DELETE" });
   if (!res.ok) {
     throw new Error((await res.text()) || "Could not delete the price alert.");
   }
