@@ -1,8 +1,9 @@
 using backend.Enums;
+using backend.Interfaces;
 
 namespace backend.Models;
 
-public class PriceAlert
+public class PriceAlert : IEntity
 {
     public int Id { get; set; }
 
