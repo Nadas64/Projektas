@@ -1,7 +1,6 @@
 
-using backend.Interfaces;
-
 using backend.Enums;
+using backend.Interfaces;
 
 namespace backend.Models;
 
