@@ -1,10 +1,10 @@
+using System.Net.Mail;
 using backend.Data.Repositories.Interfaces;
 using backend.Dtos;
 using backend.Exceptions;
 using backend.Extensions;
 using backend.Models;
 using Microsoft.AspNetCore.Identity;
-using System.Net.Mail;
 
 namespace backend.Services;
 
