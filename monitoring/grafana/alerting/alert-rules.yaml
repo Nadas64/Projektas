@@ -1,4 +1,67 @@
 apiVersion: 1
-deleteRules:
-  - orgId: 1
-    uid: fg5vxdsqogutca
+groups:
+    - orgId: 1
+      name: backend
+      folder: Backend
+      interval: 1m
+      rules:
+        - uid: bg65nfuop45xcb
+          title: Backend down
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                datasource:
+                    type: prometheus
+                    uid: prometheus
+                editorMode: code
+                expr: absent_over_time({__name__=~"dotnet_.+", job="Backend"}[2m]) or vector(0)
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: The backend has not sent metrics for +2 min. Check `docker compose ps` and `docker compose logs backend`.
+            runbook_url: https://github.com/Nadas64/Projektas/blob/main/docs/runbooks/backend-down.md
+            summary: Backend is down
+          labels:
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: Discord
+            repeat_interval: 1h
