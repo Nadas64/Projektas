@@ -45,7 +45,7 @@ jobs:
           name: backend-test-results
           path: |
             TestResults/*.trx
-            backend.tests/coverage/raw/**/coverage.cobertura.xml
+            TestResults//coverage.cobertura.xml
           if-no-files-found: ignore
 
   backend-format:
