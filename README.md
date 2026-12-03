@@ -56,3 +56,4 @@ Every pull request targeting `main` runs the GitHub Actions workflow in
 | Backend errors  | critical | [backend-errors.md](backend-errors.md)   |
 | Finnhub failing | warning  | [finnhub-failing.md](finnhub-failing.md) |
 | Error logs      | warning  | [error-logs.md](error-logs.md)           |
+| Slow responses  | warning  | [slow-responses.md](slow-responses.md)   |
