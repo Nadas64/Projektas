@@ -65,3 +65,65 @@ groups:
           notification_settings:
             receiver: Discord
             repeat_interval: 1h
+        - uid: cg65orewpdtkwb
+          title: Backend errors
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                datasource:
+                    type: prometheus
+                    uid: prometheus
+                editorMode: code
+                expr: sum by (http_request_method, http_route) (increase(http_server_request_duration_seconds_count{job="Backend", http_response_status_code=~"5.."}[5m]))
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            description: '{{ printf "%.0f" $$values.A.Value }} requests failed with 5xx in the last 5 minutes. Check traces in Tempo and logs in Loki.'
+            runbook_url: https://github.com/Nadas64/Projektas/blob/main/docs/runbooks/backend-errors.md
+            summary: '{{ $$labels.http_request_method }} {{ $$labels.http_route }} returns server errors'
+          labels:
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: Discord
+            repeat_interval: 1h
+deleteRules:
+  - orgId: 1
+    uid: fg5vxdsqogutca

@@ -50,6 +50,7 @@ Every pull request targeting `main` runs the GitHub Actions workflow in
 
 # Runbooks
 
-| Alert        | Severity | Runbook                            |
-| ------------ | -------- | ---------------------------------- |
-| Backend down | critical | [backend-down.md](backend-down.md) |
+| Alert          | Severity | Runbook                                |
+| -------------- | -------- | -------------------------------------- |
+| Backend down   | critical | [backend-down.md](backend-down.md)     |
+| Backend errors | critical | [backend-errors.md](backend-errors.md) |
