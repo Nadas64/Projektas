@@ -124,6 +124,66 @@ groups:
           notification_settings:
             receiver: Discord
             repeat_interval: 1h
+        - uid: cg65ppn388hs0c
+          title: Finnhub failing
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                datasource:
+                    type: prometheus
+                    uid: prometheus
+                editorMode: code
+                expr: "sum by (http_response_status_code) (increase(http_client_request_duration_seconds_count{job=\"Backend\", server_address=\"finnhub.io\", http_response_status_code!~\"2..\"}[5m]))\r\n/ on() group_left()\r\n(sum(increase(http_client_request_duration_seconds_count{job=\"Backend\", server_address=\"finnhub.io\"}[5m])) > 0)"
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.5
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: '{{ humanizePercentage $$values.A.Value }} of Finnhub calls failed in the last 5 minutes. 401/403 = bad API key, 429 = rate limit, 5xx or no response = Finnhub is down.'
+            runbook_url: https://github.com/Nadas64/Projektas/blob/main/docs/runbooks/finnhub-failing.md
+            summary: Finnhub calls fail with {{ if $$labels.http_response_status_code }}{{ $$labels.http_response_status_code }}{{ else }}no response{{ end }}
+          labels:
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: Discord
+            repeat_interval: 4h
 deleteRules:
   - orgId: 1
     uid: fg5vxdsqogutca
