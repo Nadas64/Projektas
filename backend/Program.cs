@@ -24,13 +24,27 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var configuredFrontendOrigin = builder.Configuration["FRONTEND_ORIGIN"];
+var frontendOrigins = (string.IsNullOrWhiteSpace(configuredFrontendOrigin)
+        ? "http://localhost:5173"
+        : configuredFrontendOrigin)
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .Select(origin => origin.TrimEnd('/'))
+    .ToArray();
+var useCrossSiteCookies = !string.IsNullOrWhiteSpace(configuredFrontendOrigin);
+
 builder.Services.AddCors();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {
         o.Cookie.HttpOnly = true;
-        o.Cookie.SameSite = SameSiteMode.Lax;
+        // Separate frontend/backend origins require SameSite=None + Secure.
+        o.Cookie.SameSite = useCrossSiteCookies ? SameSiteMode.None : SameSiteMode.Lax;
+        o.Cookie.SecurePolicy = useCrossSiteCookies
+            ? CookieSecurePolicy.Always
+            : CookieSecurePolicy.SameAsRequest;
         // This is an API: answer 401/403 instead of redirecting to a login page.
         o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
         o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
@@ -114,7 +128,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseCors(p => p
-    .WithOrigins("http://localhost:5173")
+    .WithOrigins(frontendOrigins)
     .AllowAnyMethod()
     .AllowAnyHeader()
     .AllowCredentials());

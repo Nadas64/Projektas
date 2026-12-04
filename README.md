@@ -57,3 +57,7 @@ Every pull request targeting `main` runs the GitHub Actions workflow in
 | Finnhub failing | warning  | [finnhub-failing.md](finnhub-failing.md) |
 | Error logs      | warning  | [error-logs.md](error-logs.md)           |
 | Slow responses  | warning  | [slow-responses.md](slow-responses.md)   |
+
+## Cloud hosting
+
+<https://frontend-z3gq.onrender.com> (backend instance will spin down with inactivity, which can delay first requests by 50 seconds or more)
