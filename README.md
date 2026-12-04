@@ -47,3 +47,7 @@ Every pull request targeting `main` runs the GitHub Actions workflow in
 | **Backend tests** | Runs all xUnit tests (coverage is uploaded as an artifact). |
 | **Backend format** | Fails if hand-written C# does not match `.editorconfig` |
 | **Frontend typecheck and build** | Installs dependencies and runs production Vite build. |
+
+## Cloud hosting
+
+<https://frontend-z3gq.onrender.com> (backend instance will spin down with inactivity, which can delay first requests by 50 seconds or more)
