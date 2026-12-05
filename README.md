@@ -3,9 +3,9 @@
 ## Team "Quartet" members
 
 - Dominykas Jakubynas (Leader, 2nd group)
-- Tadas Bytautas      (2nd group)
-- Makariy Sinyavskiy  (1st group)
-- Gabrielius Bakas    (4th group)
+- Tadas Bytautas (2nd group)
+- Makariy Sinyavskiy (1st group)
+- Gabrielius Bakas (4th group)
 
 ## THEME:
 
@@ -13,21 +13,21 @@ Paper trading is an online system where users receive virtual money and can buy 
 
 ## 10 FEATURES:
 
- 1. ~~Registration~~
- 2. ~~Stock search~~
- 3. ~~Buying and selling~~
- 4. ~~User portfolio statistics~~
- 5. ~~Watchlist~~
- 6. ~~Leaderboard~~
- 7. ~~Company news~~
- 8. ~~Price alerts~~
- 9. Compare stocks
+1.  ~~Registration~~
+2.  ~~Stock search~~
+3.  ~~Buying and selling~~
+4.  ~~User portfolio statistics~~
+5.  ~~Watchlist~~
+6.  ~~Leaderboard~~
+7.  ~~Company news~~
+8.  ~~Price alerts~~
+9.  Compare stocks
 10. ~~Trading history~~
 
 ## Running:
 
 1. Create a local .env ([get yours here](https://finnhub.io/login))
-   *Example: `FINNHUB_API_KEY=your_api_key_here`*
+   _Example: `FINNHUB_API_KEY=your_api_key_here`_
 2. `docker compose up --build`
 
 ## Testing:
@@ -42,8 +42,22 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 Every pull request targeting `main` runs the GitHub Actions workflow in
 `.github/workflows/ci.yml`:
 
-| Check | What it gates |
-| --- | --- |
-| **Backend tests** | Runs all xUnit tests (coverage is uploaded as an artifact). |
-| **Backend format** | Fails if hand-written C# does not match `.editorconfig` |
-| **Frontend typecheck and build** | Installs dependencies and runs production Vite build. |
+| Check                            | What it gates                                               |
+| -------------------------------- | ----------------------------------------------------------- |
+| **Backend tests**                | Runs all xUnit tests (coverage is uploaded as an artifact). |
+| **Backend format**               | Fails if hand-written C# does not match `.editorconfig`     |
+| **Frontend typecheck and build** | Installs dependencies and runs production Vite build.       |
+
+# Runbooks
+
+| Alert           | Severity | Runbook                                  |
+| --------------- | -------- | ---------------------------------------- |
+| Backend down    | critical | [backend-down.md](backend-down.md)       |
+| Backend errors  | critical | [backend-errors.md](backend-errors.md)   |
+| Finnhub failing | warning  | [finnhub-failing.md](finnhub-failing.md) |
+| Error logs      | warning  | [error-logs.md](error-logs.md)           |
+| Slow responses  | warning  | [slow-responses.md](slow-responses.md)   |
+
+## Cloud hosting
+
+<https://frontend-z3gq.onrender.com> (backend instance will spin down with inactivity, which can delay first requests by 50 seconds or more)
