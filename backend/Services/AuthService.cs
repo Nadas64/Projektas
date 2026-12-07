@@ -30,7 +30,6 @@ public class AuthService(IUnitOfWork uow, IPasswordHasher<User> passwordHasher)
         if (!IsValidEmail(email))
         {
             throw new AppException(StatusCodes.Status400BadRequest, "Invalid email address.");
-
         }
 
         if (await uow.Users.UsernameExistsAsync(username, cancellationToken))
