@@ -79,7 +79,7 @@ groups:
                     type: prometheus
                     uid: prometheus
                 editorMode: code
-                expr: sum by (http_request_method, http_route) (increase(http_server_request_duration_seconds_count{job="Backend", http_response_status_code=~"5.."}[5m]))
+                expr: sum by (http_request_method, http_route) (increase(http_server_request_duration_seconds_count{job="Backend", http_response_status_code=~"5.."}[5m]) or (http_server_request_duration_seconds_count{job="Backend", http_response_status_code=~"5.."} unless http_server_request_duration_seconds_count{job="Backend", http_response_status_code=~"5.."} offset 5m))
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto
