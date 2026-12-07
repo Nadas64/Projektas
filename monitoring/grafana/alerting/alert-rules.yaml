@@ -79,7 +79,7 @@ groups:
                     type: prometheus
                     uid: prometheus
                 editorMode: code
-                expr: sum by (http_request_method, http_route) (increase(http_server_request_duration_seconds_count{job="Backend", http_response_status_code=~"5.."}[5m]))
+                expr: sum by (http_request_method, http_route) (increase(http_server_request_duration_seconds_count{job="Backend", http_response_status_code=~"5.."}[5m]) or (http_server_request_duration_seconds_count{job="Backend", http_response_status_code=~"5.."} unless http_server_request_duration_seconds_count{job="Backend", http_response_status_code=~"5.."} offset 5m))
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto
@@ -115,9 +115,9 @@ groups:
           noDataState: OK
           execErrState: Error
           annotations:
-            description: '{{ printf "%.0f" $$values.A.Value }} requests failed with 5xx in the last 5 minutes. Check traces in Tempo and logs in Loki.'
+            description: '{{ printf "%.0f" $values.A.Value }} requests failed with 5xx in the last 5 minutes. Check traces in Tempo and logs in Loki.'
             runbook_url: https://github.com/Nadas64/Projektas/blob/main/docs/runbooks/backend-errors.md
-            summary: '{{ $$labels.http_request_method }} {{ $$labels.http_route }} returns server errors'
+            summary: '{{ $labels.http_request_method }} {{ $labels.http_route }} returns server errors'
           labels:
             severity: critical
           isPaused: false
@@ -175,9 +175,9 @@ groups:
           execErrState: Error
           for: 2m
           annotations:
-            description: '{{ humanizePercentage $$values.A.Value }} of Finnhub calls failed in the last 5 minutes. 401/403 = bad API key, 429 = rate limit, 5xx or no response = Finnhub is down.'
+            description: '{{ humanizePercentage $values.A.Value }} of Finnhub calls failed in the last 5 minutes. 401/403 = bad API key, 429 = rate limit, 5xx or no response = Finnhub is down.'
             runbook_url: https://github.com/Nadas64/Projektas/blob/main/docs/runbooks/finnhub-failing.md
-            summary: Finnhub calls fail with {{ if $$labels.http_response_status_code }}{{ $$labels.http_response_status_code }}{{ else }}no response{{ end }}
+            summary: Finnhub calls fail with {{ if $labels.http_response_status_code }}{{ $labels.http_response_status_code }}{{ else }}no response{{ end }}
           labels:
             severity: critical
           isPaused: false
@@ -232,7 +232,7 @@ groups:
           noDataState: OK
           execErrState: Error
           annotations:
-            description: '{{ printf "%.0f" $$values.A.Value }} error log(s) from backend code in the last 5 minutes (price alert checker or email sending). Check Loki for details.'
+            description: '{{ printf "%.0f" $values.A.Value }} error log(s) from backend code in the last 5 minutes (price alert checker or email sending). Check Loki for details.'
             runbook_url: https://github.com/Nadas64/Projektas/blob/main/docs/runbooks/error-logs.md
             summary: Backend logged errors
           labels:
@@ -292,9 +292,9 @@ groups:
           execErrState: Error
           for: 5m
           annotations:
-            description: 'p95 response time of {{ $$labels.http_route }} is {{ printf "%.2f" $$values.A.Value }} s for 5+ minutes. Check traces in Tempo to see which step is slow.'
+            description: 'p95 response time of {{ $labels.http_route }} is {{ printf "%.2f" $values.A.Value }} s for 5+ minutes. Check traces in Tempo to see which step is slow.'
             runbook_url: https://github.com/Nadas64/Projektas/blob/main/docs/runbooks/slow-responses.md
-            summary: '{{ $$labels.http_route }} is slow'
+            summary: '{{ $labels.http_route }} is slow'
           labels:
             severity: warning
           isPaused: false

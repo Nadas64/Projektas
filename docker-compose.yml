@@ -40,7 +40,7 @@ services:
       retries: 10
 
   otel-lgtm:
-    image: grafana/otel-lgtm:latest
+    image: grafana/otel-lgtm:0.42.0
     ports:
       - "127.0.0.1:3000:3000" # Grafana UI
     environment:
