@@ -1,6 +1,7 @@
 using System.Text.Json;
 using backend.Caching.Interfaces;
 using backend.Dtos;
+using backend.Extensions;
 using backend.Gateways.Interfaces;
 
 namespace backend.Gateways.Implementations;
@@ -185,5 +186,119 @@ public class FinnhubGateway(HttpClient http, ICompanyNameCache companyNames) : I
         {
             return [];
         }
+    }
+
+    public async Task<StockComparisonData?> GetComparisonDataAsync(
+        string symbol,
+        CancellationToken cancellationToken)
+    {
+        var ticker = symbol.Trim().ToUpperInvariant();
+        var escaped = Uri.EscapeDataString(ticker);
+
+        var quoteTask = GetQuoteAsync(ticker, cancellationToken);
+        var profileTask = GetJsonObjectAsync($"stock/profile2?symbol={escaped}", cancellationToken);
+        var metricsTask = GetJsonObjectAsync($"stock/metric?symbol={escaped}&metric=all", cancellationToken);
+        await Task.WhenAll(quoteTask, profileTask, metricsTask);
+
+        var quote = await quoteTask;
+        var profile = await profileTask;
+        var metrics = await metricsTask is { } metricsRoot
+            && metricsRoot.TryGetProperty("metric", out var metric)
+            && metric.ValueKind == JsonValueKind.Object
+                ? metric
+                : (JsonElement?)null;
+
+        var companyName = GetString(profile, "name");
+        if (quote is null && companyName is null)
+        {
+            // Finnhub answers unknown symbols with an empty profile and a zero quote.
+            return null;
+        }
+
+        if (companyName is not null)
+        {
+            companyNames.TryAdd(ticker, companyName);
+        }
+
+        return new StockComparisonData(
+            Symbol: ticker,
+            CompanyName: companyName,
+            Logo: GetString(profile, "logo"),
+            Industry: GetString(profile, "finnhubIndustry"),
+            Exchange: GetString(profile, "exchange"),
+            Price: quote?.Current,
+            ChangePercent: quote is null ? null : (quote.Current - quote.PreviousClose).PercentOf(quote.PreviousClose),
+            MarketCapitalization: GetDecimal(profile, "marketCapitalization") ?? GetDecimal(metrics, "marketCapitalization"),
+            FiftyTwoWeekHigh: GetDecimal(metrics, "52WeekHigh"),
+            FiftyTwoWeekLow: GetDecimal(metrics, "52WeekLow"),
+            FiftyTwoWeekReturn: GetDecimal(metrics, "52WeekPriceReturnDaily"),
+            PeRatio: GetDecimal(metrics, "peTTM", "peBasicExclExtraTTM", "peNormalizedAnnual"),
+            Eps: GetDecimal(metrics, "epsTTM", "epsBasicExclExtraItemsTTM", "epsAnnual"),
+            PriceToBook: GetDecimal(metrics, "pbQuarterly", "pbAnnual"),
+            DividendYield: GetDecimal(metrics, "dividendYieldIndicatedAnnual", "currentDividendYieldTTM"),
+            NetProfitMargin: GetDecimal(metrics, "netProfitMarginTTM", "netProfitMarginAnnual"),
+            ReturnOnEquity: GetDecimal(metrics, "roeTTM", "roeRfy"),
+            RevenueGrowth: GetDecimal(metrics, "revenueGrowthTTMYoy", "revenueGrowthQuarterlyYoy"),
+            DebtToEquity: GetDecimal(metrics, "totalDebt/totalEquityQuarterly", "totalDebt/totalEquityAnnual"),
+            Beta: GetDecimal(metrics, "beta"),
+            AverageVolume: GetDecimal(metrics, "10DayAverageTradingVolume"));
+    }
+
+    /// <summary>Fetches a Finnhub endpoint that answers with a JSON object, or null if the call fails.</summary>
+    private async Task<JsonElement?> GetJsonObjectAsync(
+        string requestUri,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var response = await http.GetAsync(requestUri, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            await using var content = await response.Content.ReadAsStreamAsync(cancellationToken);
+            using var document = await JsonDocument.ParseAsync(content, cancellationToken: cancellationToken);
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                ? document.RootElement.Clone()
+                : null;
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string? GetString(JsonElement? element, string property)
+        => element is { } obj
+            && obj.TryGetProperty(property, out var value)
+            && value.ValueKind == JsonValueKind.String
+            && !string.IsNullOrWhiteSpace(value.GetString())
+                ? value.GetString()
+                : null;
+
+    /// <summary>Returns the first of <paramref name="properties"/> that holds a number.</summary>
+    private static decimal? GetDecimal(JsonElement? element, params string[] properties)
+    {
+        if (element is not { } obj)
+        {
+            return null;
+        }
+
+        foreach (var property in properties)
+        {
+            if (obj.TryGetProperty(property, out var value)
+                && value.ValueKind == JsonValueKind.Number
+                && value.TryGetDecimal(out var number))
+            {
+                return number;
+            }
+        }
+
+        return null;
     }
 }

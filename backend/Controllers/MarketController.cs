@@ -43,4 +43,20 @@ public class MarketController(IFinnhubGateway finnhub) : ControllerBase
     {
         return Ok(await finnhub.GetCompanyNewsAsync(symbol, cancellationToken));
     }
+
+    /// <summary>
+    /// returns the key figures used to compare one stock against another:
+    /// price, valuation, profitability and risk metrics
+    /// </summary>
+    /// <param name="symbol">stock ticker</param>
+    /// <response code="200">comparison data for the stock</response>
+    /// <response code="404">Finnhub knows nothing about the symbol</response>
+    [HttpGet("compare/{symbol}")]
+    public async Task<ActionResult<StockComparisonData>> GetComparisonData(
+        string symbol,
+        CancellationToken cancellationToken)
+    {
+        var data = await finnhub.GetComparisonDataAsync(symbol, cancellationToken);
+        return data is null ? NotFound() : Ok(data);
+    }
 }
