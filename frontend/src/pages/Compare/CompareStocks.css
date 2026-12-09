@@ -1,0 +1,263 @@
+.compare-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.compare-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.compare-title {
+  margin: 0;
+  font-size: 26px;
+}
+
+.compare-back {
+  color: #94a3b8;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.compare-back:hover {
+  color: #fff;
+}
+
+.compare-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.compare-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.compare-vs {
+  width: 44px;
+  height: 44px;
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--secondary-bg);
+  border: 1px solid #1f3a66;
+  border-radius: 50%;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* ---- stock card ---- */
+
+.compare-card {
+  min-width: 0;
+  padding: 16px 18px;
+  background: #1b2b49;
+  border: 1px solid #1f3a66;
+  border-radius: 12px;
+}
+
+.compare-card-header {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #1f3a66;
+}
+
+.compare-logo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--secondary-bg);
+  border: 1px solid #1f3a66;
+  border-radius: 10px;
+  color: #94a3b8;
+  font-size: 20px;
+}
+
+.compare-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+  background: #fff;
+}
+
+.compare-identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.compare-symbol {
+  width: fit-content;
+  color: #fff;
+  font-size: 20px;
+  text-decoration: none;
+}
+
+.compare-symbol:hover {
+  color: #4d8dff;
+}
+
+.compare-company,
+.compare-subtitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compare-company {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.compare-subtitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.compare-section {
+  margin-top: 14px;
+}
+
+.compare-section-title {
+  margin: 0 0 2px;
+  color: #4d8dff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.compare-row {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #1f3a66;
+  font-size: 15px;
+}
+
+.compare-row:last-child {
+  border-bottom: none;
+}
+
+.compare-label {
+  color: #94a3b8;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.compare-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.compare-card .positive {
+  color: #22c55e;
+}
+
+.compare-card .negative {
+  color: #ff6b6b;
+}
+
+.compare-message {
+  margin: 24px 0 8px;
+  color: #94a3b8;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.compare-message.error {
+  color: #ff6b6b;
+}
+
+/* ---- right side before a stock is chosen ---- */
+
+.compare-placeholder {
+  align-self: stretch;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  border: 2px dashed #1f3a66;
+  border-radius: 12px;
+  color: #94a3b8;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.compare-placeholder-icon {
+  color: #4d8dff;
+  font-size: 34px;
+}
+
+.compare-placeholder p {
+  margin: 0 0 10px;
+}
+
+.compare-choose-button {
+  height: 48px;
+  padding: 0 22px;
+  background: #2563eb;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compare-choose-button:hover {
+  background: #1d4ed8;
+}
+
+.compare-choose-button.secondary {
+  background: var(--secondary-bg);
+  border-color: #1f3a66;
+}
+
+.compare-choose-button.secondary:hover {
+  border-color: #4d8dff;
+}
+
+@media (max-width: 760px) {
+  .compare-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compare-vs {
+    justify-self: center;
+    margin-top: 0;
+  }
+
+  .compare-placeholder {
+    min-height: 220px;
+  }
+}

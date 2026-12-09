@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import {
   createPriceAlert,
   deletePriceAlert,
@@ -243,6 +243,7 @@ export default function StockChart() {
               className="alert-button"
               onClick={() => setShowAlerts(true)}
             >🔔 {alerts && alerts.length > 0 ? `Price Alerts (${alerts.length})` : 'Set Price Alert'}</button>
+            <Link className="compare-button" to={`/compare/${symbol}`}>⇄ Compare Stock</Link>
             <div className="trade-rows">
               <div className="text">Current Price</div>
               <div className="text">{price != null ? `$${price.toFixed(2)}` : 'loading...'}</div>
