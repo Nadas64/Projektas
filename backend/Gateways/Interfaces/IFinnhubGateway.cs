@@ -10,4 +10,5 @@ public interface IFinnhubGateway
     Task<bool> IsMarketOpenAsync(CancellationToken cancellationToken);
     Task<SymbolSearchResponse?> SearchSymbolsAsync(string query);
     Task<IReadOnlyList<NewsItem>> GetCompanyNewsAsync(string symbol, CancellationToken cancellationToken);
+    Task<StockComparisonData?> GetComparisonDataAsync(string symbol, CancellationToken cancellationToken);
 }

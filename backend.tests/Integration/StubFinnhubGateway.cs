@@ -30,4 +30,9 @@ public sealed class StubFinnhubGateway : IFinnhubGateway
         string symbol,
         CancellationToken cancellationToken)
         => Task.FromResult<IReadOnlyList<NewsItem>>([]);
+
+    public Task<StockComparisonData?> GetComparisonDataAsync(
+        string symbol,
+        CancellationToken cancellationToken)
+        => Task.FromResult<StockComparisonData?>(null);
 }

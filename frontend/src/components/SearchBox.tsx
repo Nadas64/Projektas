@@ -6,13 +6,27 @@ import SearchInput from "../components/SearchInput";
 import SearchResultsDropdown from "../components/SearchResultsDropdown";
 import { searchSymbols, type SymbolData } from "../api";
 
-export default function SearchBox() {
+type SearchBoxProps = {
+  // called with the chosen symbol; defaults to opening that stock's page
+  onSelect?: (symbol: string) => void;
+  // symbol to leave out of the results
+  exclude?: string;
+  autoFocus?: boolean;
+};
+
+export default function SearchBox({ onSelect, exclude, autoFocus }: SearchBoxProps = {}) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SymbolData[]>([]); // stock symbols returned by our backend
   const [showResults, setShowResults] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const inputRef = useRef<HTMLInputElement>(null);
+  const select = onSelect ?? ((symbol: string) => navigate(`/${symbol}`));
+  const visibleResults = exclude ? results.filter((r) => r.symbol !== exclude) : results;
+
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   useEffect(() => {
     clearTimeout(debounceRef.current);
@@ -41,8 +55,8 @@ export default function SearchBox() {
 
   const handleSearch = () => {
     // The user clicks Enter on their search query, the app takes them to the chart for the first result.
-    if (results[0]) {
-      navigate(`/${results[0].symbol}`);
+    if (visibleResults[0]) {
+      select(visibleResults[0].symbol);
     }
   };
 
@@ -65,7 +79,7 @@ export default function SearchBox() {
   const handleSelect = (symbol: string) => {
     setShowResults(false);
     setQuery("");
-    navigate(`/${symbol}`);
+    select(symbol);
   };
 
   return (
@@ -80,8 +94,8 @@ export default function SearchBox() {
         onBlur={() => setTimeout(() => setShowResults(false), 150)}
       />
       {query && <ClearIcon onClick={handleClear} />}
-      {showResults && query.trim() && results.length > 0 && (
-        <SearchResultsDropdown results={results} onSelect={handleSelect} />
+      {showResults && query.trim() && visibleResults.length > 0 && (
+        <SearchResultsDropdown results={visibleResults} onSelect={handleSelect} />
       )}
     </div>
   );

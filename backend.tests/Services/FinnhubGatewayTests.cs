@@ -98,6 +98,156 @@ public class FinnhubGatewayTests
         Assert.Equal(Enumerable.Range(3, 10).Reverse().Select(i => (long)i), news.Select(n => n.Datetime));
     }
 
+    [Fact]
+    public async Task GetComparisonDataAsync_ValidSymbol_CombinesQuoteProfileAndMetrics()
+    {
+        var handler = new RoutingHttpMessageHandler(new Dictionary<string, string>
+        {
+            ["quote"] = """{ "c": 110, "pc": 100, "t": 1767225600 }""",
+            ["stock/profile2"] = """
+                {
+                    "name": "Apple Inc",
+                    "logo": "https://example.com/aapl.png",
+                    "finnhubIndustry": "Technology",
+                    "exchange": "NASDAQ NMS - GLOBAL MARKET",
+                    "marketCapitalization": 3500000.5
+                }
+                """,
+            ["stock/metric"] = """
+                {
+                    "metric": {
+                        "52WeekHigh": 260.1,
+                        "52WeekLow": 169.2,
+                        "52WeekPriceReturnDaily": 12.5,
+                        "peTTM": 35.2,
+                        "epsTTM": 6.4,
+                        "pbQuarterly": 52.3,
+                        "dividendYieldIndicatedAnnual": 0.41,
+                        "netProfitMarginTTM": 24.3,
+                        "roeTTM": 151.9,
+                        "revenueGrowthTTMYoy": 6.1,
+                        "totalDebt/totalEquityQuarterly": 1.45,
+                        "beta": 1.2,
+                        "10DayAverageTradingVolume": 48.7
+                    }
+                }
+                """,
+        });
+        var service = CreateService(handler);
+
+        var data = await service.GetComparisonDataAsync("aapl", default);
+
+        Assert.Equal(new StockComparisonData(
+            Symbol: "AAPL",
+            CompanyName: "Apple Inc",
+            Logo: "https://example.com/aapl.png",
+            Industry: "Technology",
+            Exchange: "NASDAQ NMS - GLOBAL MARKET",
+            Price: 110m,
+            ChangePercent: 10m,
+            MarketCapitalization: 3500000.5m,
+            FiftyTwoWeekHigh: 260.1m,
+            FiftyTwoWeekLow: 169.2m,
+            FiftyTwoWeekReturn: 12.5m,
+            PeRatio: 35.2m,
+            Eps: 6.4m,
+            PriceToBook: 52.3m,
+            DividendYield: 0.41m,
+            NetProfitMargin: 24.3m,
+            ReturnOnEquity: 151.9m,
+            RevenueGrowth: 6.1m,
+            DebtToEquity: 1.45m,
+            Beta: 1.2m,
+            AverageVolume: 48.7m), data);
+        Assert.All(handler.RequestedUris, uri => Assert.Contains("symbol=AAPL", uri));
+    }
+
+    [Fact]
+    public async Task GetComparisonDataAsync_PreferredMetricMissing_FallsBackToAlternativeMetric()
+    {
+        var handler = new RoutingHttpMessageHandler(new Dictionary<string, string>
+        {
+            ["quote"] = """{ "c": 50, "pc": 50, "t": 1767225600 }""",
+            ["stock/profile2"] = """{ "name": "Small Corp" }""",
+            ["stock/metric"] = """
+                {
+                    "metric": {
+                        "peTTM": null,
+                        "peBasicExclExtraTTM": 18.4,
+                        "marketCapitalization": 1250,
+                        "beta": null
+                    }
+                }
+                """,
+        });
+        var service = CreateService(handler);
+
+        var data = await service.GetComparisonDataAsync("SMLL", default);
+
+        Assert.NotNull(data);
+        Assert.Equal(18.4m, data.PeRatio);
+        Assert.Equal(1250m, data.MarketCapitalization);
+        Assert.Null(data.Beta);
+        Assert.Null(data.Logo);
+    }
+
+    [Fact]
+    public async Task GetComparisonDataAsync_UnknownSymbol_ReturnsNull()
+    {
+        var handler = new RoutingHttpMessageHandler(new Dictionary<string, string>
+        {
+            ["quote"] = """{ "c": 0, "d": null, "dp": null, "pc": 0, "t": 0 }""",
+            ["stock/profile2"] = "{}",
+            ["stock/metric"] = """{ "metric": {}, "metricType": "all", "series": {}, "symbol": "NOPE" }""",
+        });
+        var service = CreateService(handler);
+
+        var data = await service.GetComparisonDataAsync("NOPE", default);
+
+        Assert.Null(data);
+    }
+
+    [Fact]
+    public async Task GetComparisonDataAsync_WhenProfileHasName_CachesCompanyName()
+    {
+        var handler = new RoutingHttpMessageHandler(new Dictionary<string, string>
+        {
+            ["quote"] = """{ "c": 410, "pc": 400, "t": 1767225600 }""",
+            ["stock/profile2"] = """{ "name": "Microsoft Corp" }""",
+            ["stock/metric"] = """{ "metric": {} }""",
+        });
+        var cache = new CompanyNameCache();
+        var service = CreateService(handler, cache);
+
+        await service.GetComparisonDataAsync("MSFT", default);
+
+        Assert.True(cache.TryGet("MSFT", out var cachedName));
+        Assert.Equal("Microsoft Corp", cachedName);
+    }
+
+    /// <summary>Answers each Finnhub endpoint (e.g. "stock/profile2") with its own JSON body.</summary>
+    private sealed class RoutingHttpMessageHandler(IReadOnlyDictionary<string, string> responsesByPath) : HttpMessageHandler
+    {
+        public List<string> RequestedUris { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            var uri = request.RequestUri!;
+            lock (RequestedUris) // protection from race conditions
+            {
+                RequestedUris.Add(uri.ToString());
+            }
+
+            var path = uri.AbsolutePath.Replace("/api/v1/", "");
+            var response = responsesByPath.TryGetValue(path, out var json)
+                ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) }
+                : new HttpResponseMessage(HttpStatusCode.NotFound);
+            return Task.FromResult(response);
+        }
+    }
+
     private sealed class StubHttpMessageHandler(string responseJson) : HttpMessageHandler
     {
         public int RequestCount { get; private set; }

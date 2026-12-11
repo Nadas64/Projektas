@@ -80,6 +80,32 @@ export type NewsItemData = {
   datetime: number;
 };
 
+// Percent fields are already percentages (24.3 means 24.3%).
+// marketCapitalization is in millions of USD, averageVolume in millions of shares.
+export type StockComparisonData = {
+  symbol: string;
+  companyName: string | null;
+  logo: string | null;
+  industry: string | null;
+  exchange: string | null;
+  price: number | null;
+  changePercent: number | null;
+  marketCapitalization: number | null;
+  fiftyTwoWeekHigh: number | null;
+  fiftyTwoWeekLow: number | null;
+  fiftyTwoWeekReturn: number | null;
+  peRatio: number | null;
+  eps: number | null;
+  priceToBook: number | null;
+  dividendYield: number | null;
+  netProfitMargin: number | null;
+  returnOnEquity: number | null;
+  revenueGrowth: number | null;
+  debtToEquity: number | null;
+  beta: number | null;
+  averageVolume: number | null;
+};
+
 export type AlertDirection = "Above" | "Below";
 
 export type PriceAlert = {
@@ -179,6 +205,16 @@ export async function getQuote(symbol: string): Promise<QuoteData | null> {
 export async function getCompanyNews(symbol: string): Promise<NewsItemData[]> {
   const res = await apiFetch(`/api/news/${encodeURIComponent(symbol)}`);
   return res.ok ? res.json() : [];
+}
+
+// GET /api/compare/{symbol} -> StockComparisonData, or null when the symbol is unknown
+export async function getComparisonData(symbol: string): Promise<StockComparisonData | null> {
+  const res = await apiFetch(`/api/compare/${encodeURIComponent(symbol)}`);
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error((await res.text()) || "Could not load comparison data.");
+  }
+  return res.json();
 }
 
 // GET /api/watchlist -> WatchlistData
