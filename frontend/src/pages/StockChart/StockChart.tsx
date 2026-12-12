@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   createPriceAlert,
   deletePriceAlert,
@@ -26,6 +26,7 @@ const POLL_MS = 10000
 
 export default function StockChart() {
   const { symbol } = useParams()
+  const navigate = useNavigate()
   const [price, setPrice] = useState<number | null>(null)
   const [portfolio, setPortfolio] = useState<PortfolioData | null>(null)
   const [isBuy, setIsBuy] = useState<boolean>(true)
@@ -135,6 +136,10 @@ export default function StockChart() {
   }, [symbol])
 
   async function handleTrade(type: 'BUY' | 'SELL') {
+    if (!portfolio) {
+      navigate('/login')
+      return
+    }
     if (!symbol || isError) return
     try {
       setPortfolio(await trade(symbol, type, Number(quantity)))
@@ -193,6 +198,11 @@ export default function StockChart() {
   }
 
   function onWatchlistButtonClick() {
+    if (portfolioLoading) return
+    if (!portfolio) {
+      navigate('/login')
+      return
+    }
     toggleWatchlist(symbol!, !isWatchlisted)
       .then(setWatchlist)
       .catch(() => setWatchlist(null));
