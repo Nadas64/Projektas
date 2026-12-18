@@ -225,6 +225,48 @@ public class FinnhubGatewayTests
         Assert.Equal("Microsoft Corp", cachedName);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task IsMarketOpenAsync_FinnhubReportsStatus_ReturnsIsOpenFlag(bool isOpen)
+    {
+        var handler = new StubHttpMessageHandler(JsonSerializer.Serialize(new { exchange = "US", isOpen }));
+        var service = CreateService(handler);
+
+        var result = await service.IsMarketOpenAsync(default);
+
+        Assert.Equal(isOpen, result);
+        Assert.Equal("https://finnhub.io/api/v1/stock/market-status?exchange=US", handler.LastRequestUri?.ToString());
+    }
+
+    [Fact]
+    public async Task IsMarketOpenAsync_ErrorStatusCode_ReturnsFalse()
+    {
+        var service = CreateService(new StubHttpMessageHandler("""{ "isOpen": true }""", HttpStatusCode.TooManyRequests));
+
+        Assert.False(await service.IsMarketOpenAsync(default));
+    }
+
+    [Theory]
+    [InlineData("""{ "error": "You don't have access to this resource." }""")]
+    [InlineData("""{ "isOpen": null }""")]
+    [InlineData("""{ "isOpen": "true" }""")]
+    [InlineData("not json")]
+    public async Task IsMarketOpenAsync_UnusableResponseBody_ReturnsFalse(string responseBody)
+    {
+        var service = CreateService(responseBody);
+
+        Assert.False(await service.IsMarketOpenAsync(default));
+    }
+
+    [Fact]
+    public async Task IsMarketOpenAsync_NetworkFailure_ReturnsFalse()
+    {
+        var service = CreateService(new FailingHttpMessageHandler());
+
+        Assert.False(await service.IsMarketOpenAsync(default));
+    }
+
     /// <summary>Answers each Finnhub endpoint (e.g. "stock/profile2") with its own JSON body.</summary>
     private sealed class RoutingHttpMessageHandler(IReadOnlyDictionary<string, string> responsesByPath) : HttpMessageHandler
     {
@@ -248,21 +290,34 @@ public class FinnhubGatewayTests
         }
     }
 
-    private sealed class StubHttpMessageHandler(string responseJson) : HttpMessageHandler
+    private sealed class StubHttpMessageHandler(string responseJson, HttpStatusCode statusCode = HttpStatusCode.OK)
+        : HttpMessageHandler
     {
         public int RequestCount { get; private set; }
+
+        public Uri? LastRequestUri { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
             RequestCount++;
-            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            LastRequestUri = request.RequestUri;
+            var response = new HttpResponseMessage(statusCode)
             {
                 Content = new StringContent(responseJson)
             };
             return Task.FromResult(response);
         }
+    }
+
+    /// <summary>Fails every request the way HttpClient does when Finnhub can't be reached.</summary>
+    private sealed class FailingHttpMessageHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+            => Task.FromException<HttpResponseMessage>(new HttpRequestException("Connection refused"));
     }
     private static FinnhubGateway CreateService(string responseJson, ICompanyNameCache? cache = null)
         => CreateService(new StubHttpMessageHandler(responseJson), cache);
