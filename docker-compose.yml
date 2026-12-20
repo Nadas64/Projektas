@@ -16,6 +16,11 @@ services:
       - "5080:8080"
     environment:
       - FINNHUB_API_KEY=${FINNHUB_API_KEY} # from .env
+      - Email__Host=${SMTP_HOST:-smtp.gmail.com}
+      - Email__Port=${SMTP_PORT:-587}
+      - Email__Security=${SMTP_SECURITY:-StartTls}
+      - Email__Username=${SMTP_USERNAME:-}
+      - Email__Password=${SMTP_PASSWORD:-}
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4317
       - OTEL_METRIC_EXPORT_INTERVAL=10000 # metrics are sent every 10s
     depends_on:
