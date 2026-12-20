@@ -19,8 +19,12 @@ docker compose ps
 
 Common causes:
 
-- TODO
+- Postgres is down
+- Finnhub is failing (trades return 502)
+- Bug in recent changes
 
 ## Fix
 
-- TODO
+- Postgres: `docker compose up -d postgres`
+- 502 on trades: see [Finnhub failing](finnhub-failing.md)
+- Bug: fix or revert the change, then `docker compose up -d --build backend`

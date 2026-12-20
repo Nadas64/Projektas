@@ -14,8 +14,12 @@ The app works, but pages load slowly.
 
 Common causes:
 
-- TODO
+- Finnhub is slow (portfolio waits for a quote of every holding)
+- Slow database query
+- Containers are low on CPU or memory
 
 ## Fix
 
-- TODO
+- Finnhub: see [Finnhub failing](finnhub-failing.md), otherwise wait
+- Query: find it in the trace, add an index or load less data
+- Resources: check `docker stats`, then `docker compose restart backend`

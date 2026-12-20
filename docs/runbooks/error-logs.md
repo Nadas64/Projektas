@@ -17,8 +17,11 @@ Grafana → Explore → Loki:
 
 Common causes:
 
-- TODO
+- "Failed to send the email": wrong or missing `SMTP_*` values in `.env`
+- "Price alert check failed": Postgres is down
 
 ## Fix
 
-- TODO
+- Email: fix `SMTP_*` in `.env` (Gmail needs an app password), then `docker compose up -d backend`
+- Postgres: `docker compose up -d postgres`, the check retries every 60 s
+- Failed emails are not resent, the user has to create the price alert again
