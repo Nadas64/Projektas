@@ -6,10 +6,129 @@
   "time": { "from": "now-1h", "to": "now" },
   "panels": [
     {
+      "id": 5,
+      "type": "stat",
+      "title": "Backend status",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "text": "DOWN", "color": "red" },
+                "1": { "text": "UP", "color": "green" }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none" },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "clamp_max(count(count_over_time(dotnet_process_memory_working_set_bytes{job=\"Backend\"}[1m])), 1) or vector(0)"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Backend CPU",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.7 },
+              { "color": "red", "value": 0.9 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "area" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(dotnet_process_cpu_time_seconds_total{job=\"Backend\"}[1m])) / max(dotnet_process_cpu_count{job=\"Backend\"})"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Backend memory",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "bytes",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 536870912 },
+              { "color": "red", "value": 1073741824 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "area" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(last_over_time(dotnet_process_memory_working_set_bytes{job=\"Backend\"}[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Trades (selected period)",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "decimals": 0 }, "overrides": [] },
+      "options": { "colorMode": "value", "graphMode": "none" },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "(sum(max_over_time(http_server_request_duration_seconds_count{job=\"Backend\", http_route=\"api/trade\", http_response_status_code=~\"2..\"}[$__range])) - (sum(http_server_request_duration_seconds_count{job=\"Backend\", http_route=\"api/trade\", http_response_status_code=~\"2..\"} offset $__range) or vector(0))) or vector(0)"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Error logs",
+      "gridPos": { "x": 0, "y": 22, "w": 24, "h": 8 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "options": { "showTime": true, "wrapLogMessage": true, "enableLogDetails": true, "sortOrder": "Descending" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service_name=\"Backend\"} | severity_text=~\"Error|Critical\""
+        }
+      ]
+    },
+    {
       "id": 1,
       "type": "timeseries",
       "title": "Requests per minute",
-      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 9 },
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 9 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "min": 0, "decimals": 1 }, "overrides": [] },
       "targets": [
@@ -23,15 +142,15 @@
     {
       "id": 2,
       "type": "timeseries",
-      "title": "5xx errors (last 5 min)",
-      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 9 },
+      "title": "5xx errors (last 30 s)",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 9 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "min": 0, "decimals": 0 }, "overrides": [] },
       "targets": [
         {
           "refId": "A",
           "legendFormat": "{{http_request_method}} {{http_route}}",
-          "expr": "sum by (http_request_method, http_route) (increase(http_server_request_duration_seconds_count{job=\"Backend\", http_response_status_code=~\"5..\"}[5m]) or (http_server_request_duration_seconds_count{job=\"Backend\", http_response_status_code=~\"5..\"} unless http_server_request_duration_seconds_count{job=\"Backend\", http_response_status_code=~\"5..\"} offset 5m))"
+                    "expr": "sum by (http_request_method, http_route) ((http_server_request_duration_seconds_count{job=\"Backend\", http_response_status_code=~\"5..\"} unless http_server_request_duration_seconds_count{job=\"Backend\", http_response_status_code=~\"5..\"} offset 30s) or (http_server_request_duration_seconds_count{job=\"Backend\", http_response_status_code=~\"5..\"} - http_server_request_duration_seconds_count{job=\"Backend\", http_response_status_code=~\"5..\"} offset 30s))"
         },
         {
           "refId": "B",
@@ -44,7 +163,7 @@
       "id": 3,
       "type": "timeseries",
       "title": "Response time (p95)",
-      "gridPos": { "x": 0, "y": 9, "w": 12, "h": 9 },
+      "gridPos": { "x": 0, "y": 13, "w": 12, "h": 9 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
             "fieldConfig": {
         "defaults": {
@@ -74,7 +193,7 @@
       "id": 4,
       "type": "timeseries",
       "title": "Finnhub calls per minute (limit 60)",
-      "gridPos": { "x": 12, "y": 9, "w": 12, "h": 9 },
+      "gridPos": { "x": 12, "y": 13, "w": 12, "h": 9 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
