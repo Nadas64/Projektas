@@ -113,12 +113,14 @@ public class PriceAlertBackgroundServiceTests
                 return new List<PriceAlert>();
             });
         using var provider = CreateProvider(priceAlerts);
-        var service = CreateService(provider.GetRequiredService<IServiceScopeFactory>());
+        var logger = Substitute.For<ILogger<PriceAlertBackgroundService>>();
+        var service = CreateService(provider.GetRequiredService<IServiceScopeFactory>(), logger: logger);
 
         await service.StartAsync(CancellationToken.None);
         await checkStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await service.StopAsync(CancellationToken.None);
 
         await priceAlerts.Received().GetActiveAsync(Arg.Any<CancellationToken>());
+        Assert.DoesNotContain(logger.ReceivedCalls(), c => c.GetArguments()[0] is LogLevel.Error);
     }
 }
