@@ -267,6 +267,139 @@ public class FinnhubGatewayTests
         Assert.False(await service.IsMarketOpenAsync(default));
     }
 
+    [Fact]
+    public async Task GetQuoteAsync_ErrorStatusCode_ReturnsNull()
+    {
+        var service = CreateService(new StubHttpMessageHandler("""{ "c": 150, "pc": 148 }""", HttpStatusCode.ServiceUnavailable));
+
+        Assert.Null(await service.GetQuoteAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetQuoteAsync_MalformedJson_ReturnsNull()
+    {
+        var service = CreateService("not json");
+
+        Assert.Null(await service.GetQuoteAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetQuoteAsync_NetworkFailure_ReturnsNull()
+    {
+        var service = CreateService(new FailingHttpMessageHandler());
+
+        Assert.Null(await service.GetQuoteAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetQuoteAsync_MissingCurrentPrice_ReturnsNull()
+    {
+        var service = CreateService("""{ "pc": 148.25, "t": 1767225600 }""");
+
+        Assert.Null(await service.GetQuoteAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetCurrentPriceAsync_ValidQuote_ReturnsCurrentPrice()
+    {
+        var service = CreateService("""{ "c": 150.5, "pc": 148.25, "t": 1767225600 }""");
+
+        Assert.Equal(150.5m, await service.GetCurrentPriceAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetCurrentPriceAsync_ErrorStatusCode_ReturnsNull()
+    {
+        var service = CreateService(new StubHttpMessageHandler("{}", HttpStatusCode.TooManyRequests));
+
+        Assert.Null(await service.GetCurrentPriceAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetCompanyNameAsync_ErrorStatusCode_ReturnsNull()
+    {
+        var service = CreateService(new StubHttpMessageHandler("""{ "name": "Apple Inc." }""", HttpStatusCode.ServiceUnavailable));
+
+        Assert.Null(await service.GetCompanyNameAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetCompanyNameAsync_MalformedJson_ReturnsNull()
+    {
+        var service = CreateService("not json");
+
+        Assert.Null(await service.GetCompanyNameAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetCompanyNameAsync_NetworkFailure_ReturnsNull()
+    {
+        var service = CreateService(new FailingHttpMessageHandler());
+
+        Assert.Null(await service.GetCompanyNameAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetCompanyNewsAsync_ErrorStatusCode_ReturnsEmpty()
+    {
+        var service = CreateService(new StubHttpMessageHandler("[]", HttpStatusCode.ServiceUnavailable));
+
+        Assert.Empty(await service.GetCompanyNewsAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetCompanyNewsAsync_MalformedJson_ReturnsEmpty()
+    {
+        var service = CreateService("not json");
+
+        Assert.Empty(await service.GetCompanyNewsAsync("AAPL", default));
+    }
+
+    [Fact]
+    public async Task GetComparisonDataAsync_ProfileAndMetricEndpointsFail_StillReturnsQuoteData()
+    {
+        var handler = new RoutingHttpMessageHandler(new Dictionary<string, string>
+        {
+            ["quote"] = """{ "c": 110, "pc": 100, "t": 1767225600 }""",
+        });
+        var service = CreateService(handler);
+
+        var data = await service.GetComparisonDataAsync("AAPL", default);
+
+        Assert.NotNull(data);
+        Assert.Equal("AAPL", data.Symbol);
+        Assert.Equal(110m, data.Price);
+        Assert.Equal(10m, data.ChangePercent);
+        Assert.Null(data.CompanyName);
+        Assert.Null(data.MarketCapitalization);
+    }
+
+    [Fact]
+    public async Task GetComparisonDataAsync_ProfileAndMetricMalformedJson_StillReturnsQuoteData()
+    {
+        var handler = new RoutingHttpMessageHandler(new Dictionary<string, string>
+        {
+            ["quote"] = """{ "c": 110, "pc": 100, "t": 1767225600 }""",
+            ["stock/profile2"] = "not json",
+            ["stock/metric"] = "not json",
+        });
+        var service = CreateService(handler);
+
+        var data = await service.GetComparisonDataAsync("AAPL", default);
+
+        Assert.NotNull(data);
+        Assert.Equal(110m, data.Price);
+        Assert.Null(data.CompanyName);
+    }
+
+    [Fact]
+    public async Task GetComparisonDataAsync_NetworkFailure_ReturnsNull()
+    {
+        var service = CreateService(new FailingHttpMessageHandler());
+
+        Assert.Null(await service.GetComparisonDataAsync("AAPL", default));
+    }
+
     /// <summary>Answers each Finnhub endpoint (e.g. "stock/profile2") with its own JSON body.</summary>
     private sealed class RoutingHttpMessageHandler(IReadOnlyDictionary<string, string> responsesByPath) : HttpMessageHandler
     {
